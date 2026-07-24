@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APP 應用事業群－工時查詢</title>
+  <style>
+    :root{
+      --blue:#2f67c7;
+      --blue-dark:#174aa4;
+      --blue-light:#eaf2ff;
+      --cyan:#18c9d1;
+      --purple:#6f42c1;
+      --border:#9eb4cf;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --danger:#e11d48;
+      --bg:#f6f8fc;
+      --card:#ffffff;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Noto Sans TC","Microsoft JhengHei",Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    .app{
+      min-height:100vh;
+      display:grid;
+      grid-template-columns:280px 1fr;
+    }
+    aside{
+      background:linear-gradient(180deg,var(--blue-dark),var(--blue));
+      color:#fff;
+      padding:24px 18px;
+      position:sticky;
+      top:0;
+      height:100vh;
+      overflow:auto;
+    }
+    .brand{
+      font-size:24px;
+      font-weight:800;
+      margin-bottom:24px;
+    }
+    .menu-title{
+      font-size:13px;
+      opacity:.75;
+      margin:20px 10px 8px;
+    }
+    .nav-btn{
+      width:100%;
+      border:0;
+      color:#fff;
+      background:transparent;
+      padding:12px 14px;
+      border-radius:10px;
+      text-align:left;
+      cursor:pointer;
+      font-size:15px;
+      margin:3px 0;
+    }
+    .nav-btn:hover,.nav-btn.active{
+      background:rgba(255,255,255,.18);
+    }
+    main{
+      padding:28px;
+      overflow:auto;
+    }
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:16px;
+      margin-bottom:20px;
+    }
+    .title h1{
+      margin:0 0 8px;
+      font-size:28px;
+    }
+    .breadcrumb{
+      color:var(--muted);
+      font-size:14px;
+    }
+    .selectors{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    select{
+      border:1px solid var(--border);
+      border-radius:8px;
+      padding:10px 34px 10px 12px;
+      background:white;
+      font-size:14px;
+    }
+    .card{
+      background:var(--card);
+      border-radius:14px;
+      box-shadow:0 8px 24px rgba(31,41,55,.08);
+      padding:18px;
+      margin-bottom:18px;
+    }
+    .headline{
+      color:red;
+      font-size:20px;
+      margin-bottom:14px;
+      font-weight:700;
+    }
+    .summary-grid{
+      display:grid;
+      grid-template-columns:repeat(6,minmax(140px,1fr));
+      gap:1px;
+      background:#7994b5;
+      border:1px solid #7994b5;
+      overflow:hidden;
+    }
+    .summary-item{
+      background:white;
+    }
+    .summary-item .label{
+      background:#a9bed7;
+      text-align:center;
+      padding:10px 8px;
+      font-size:14px;
+      border-bottom:1px solid #7994b5;
+    }
+    .summary-item .value{
+      text-align:right;
+      padding:12px 10px;
+      font-weight:700;
+    }
+    .table-wrap{
+      overflow:auto;
+      border:1px solid #7994b5;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:1050px;
+      font-size:14px;
+    }
+    th{
+      background:#a9bed7;
+      padding:10px;
+      border:1px solid #7994b5;
+      text-align:center;
+    }
+    td{
+      padding:8px 10px;
+      border:1px solid #7994b5;
+      vertical-align:top;
+    }
+    td.num{text-align:right;font-variant-numeric:tabular-nums}
+    tr.total-row td{
+      background:var(--cyan);
+      font-weight:700;
+    }
+    tr.admin-row td:first-child,
+    tr.admin-row td:nth-child(2),
+    tr.admin-row td.num{
+      color:red;
+    }
+    .logic-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr 1.3fr;
+      gap:18px;
+    }
+    .logic-box{
+      border:1px dashed #9b7be0;
+      border-radius:12px;
+      padding:16px;
+      background:#fcfbff;
+    }
+    .logic-box h3{
+      margin:0 0 12px;
+      color:var(--purple);
+    }
+    .formula{
+      font-size:20px;
+      text-align:center;
+      padding:14px 8px;
+      line-height:1.7;
+      font-weight:700;
+    }
+    .legend{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px 20px;
+      padding:16px;
+      border:1px solid #f2b14a;
+      background:#fffdf7;
+      border-radius:12px;
+    }
+    .legend b{margin-right:4px}
+    .pill{
+      display:inline-block;
+      width:24px;height:24px;line-height:24px;
+      border-radius:50%;
+      text-align:center;
+      color:white;
+      font-weight:700;
+      margin-right:6px;
+    }
+    .a{background:#2f67c7}.b{background:#2b9e4b}.c{background:#e67e22}.d{background:#8e44ad}
+    .flow{
+      display:grid;
+      grid-template-columns:repeat(5,minmax(150px,1fr));
+      gap:12px;
+      align-items:center;
+      margin-bottom:18px;
+    }
+    .step{
+      background:white;
+      border:1px solid #bfd0e6;
+      border-radius:12px;
+      padding:14px;
+      position:relative;
+      min-height:100px;
+    }
+    .step:not(:last-child)::after{
+      content:"→";
+      position:absolute;
+      right:-20px;
+      top:38%;
+      font-size:28px;
+      color:#6b7280;
+      z-index:2;
+    }
+    .step .no{
+      display:inline-grid;
+      place-items:center;
+      width:28px;height:28px;
+      border-radius:50%;
+      background:var(--blue);
+      color:#fff;
+      font-weight:700;
+      margin-bottom:8px;
+    }
+    .step strong{display:block;margin-bottom:6px}
+    .step span{color:var(--muted);font-size:13px}
+    @media(max-width:1100px){
+      .app{grid-template-columns:1fr}
+      aside{position:relative;height:auto}
+      .summary-grid{grid-template-columns:repeat(3,1fr)}
+      .logic-grid{grid-template-columns:1fr}
+      .flow{grid-template-columns:1fr}
+      .step:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-24px}
+    }
+    @media(max-width:650px){
+      main{padding:14px}
+      .summary-grid{grid-template-columns:1fr 1fr}
+      .topbar{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">APP 應用事業群</div>
+    <div class="menu-title">部門</div>
+    <button class="nav-btn">業務部</button>
+    <button class="nav-btn active">專案部</button>
+    <button class="nav-btn">系統分析部</button>
+    <button class="nav-btn">研發一部</button>
+    <button class="nav-btn">研發二部</button>
+    <button class="nav-btn">研發三部</button>
+    <button class="nav-btn">平台發展部</button>
+  </aside>
+
+  <main>
+    <section class="flow">
+      <div class="step"><div class="no">1</div><strong>進入事業群</strong><span>APP 應用事業群</span></div>
+      <div class="step"><div class="no">2</div><strong>選擇部門</strong><span id="flowDept">專案部</span></div>
+      <div class="step"><div class="no">3</div><strong>選擇年份</strong><span id="flowYear">2026 年</span></div>
+      <div class="step"><div class="no">4</div><strong>選擇月份</strong><span id="flowMonth">07 月</span></div>
+      <div class="step"><div class="no">5</div><strong>查看工時明細</strong><span>彙總與個人專案資料</span></div>
+    </section>
+
+    <div class="topbar">
+      <div class="title">
+        <h1>工時查詢</h1>
+        <div class="breadcrumb" id="breadcrumb">APP 應用事業群 ＞ 專案部 ＞ 2026 ＞ 07 月</div>
+      </div>
+      <div class="selectors">
+        <select id="deptSelect">
+          <option>業務部</option>
+          <option selected>專案部</option>
+          <option>系統分析部</option>
+          <option>研發一部</option>
+          <option>研發二部</option>
+          <option>研發三部</option>
+          <option>平台發展部</option>
+        </select>
+        <select id="yearSelect">
+          <option selected>2026</option>
+          <option>2025</option>
+          <option>2024</option>
+          <option>2023</option>
+        </select>
+        <select id="monthSelect">
+          <option value="1">01 月</option><option value="2">02 月</option>
+          <option value="3">03 月</option><option value="4">04 月</option>
+          <option value="5">05 月</option><option value="6">06 月</option>
+          <option value="7" selected>07 月</option><option value="8">08 月</option>
+          <option value="9">09 月</option><option value="10">10 月</option>
+          <option value="11">11 月</option><option value="12">12 月</option>
+        </select>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="headline" id="periodTitle">202607，總工時 23 天 / 184 時</div>
+      <div class="summary-grid">
+        <div class="summary-item"><div class="label">有效工時</div><div class="value" id="effectiveHours">1,037.0</div></div>
+        <div class="summary-item"><div class="label">研發工時</div><div class="value" id="rdHours">56.0</div></div>
+        <div class="summary-item"><div class="label">行政工時</div><div class="value" id="adminHours">253.0</div></div>
+        <div class="summary-item"><div class="label">全部工時</div><div class="value" id="allHours">1,346.0</div></div>
+        <div class="summary-item"><div class="label">有效工時百分比（含研發）</div><div class="value" id="rateWithRd">81%</div></div>
+        <div class="summary-item"><div class="label">有效工時百分比（不含研發）</div><div class="value" id="rateWithoutRd">77%</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>專案名稱</th>
+              <th>姓名</th>
+              <th>正常工時</th>
+              <th>加班工時</th>
+              <th>請假工時</th>
+            </tr>
+          </thead>
+          <tbody id="detailBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;color:#5c3ab8">工時計算邏輯說明</h2>
+      <div class="logic-grid">
+        <div class="logic-box">
+          <h3>1. 工時計算基礎</h3>
+          <p>總工時 = 工作日 × 8 小時</p>
+          <p>例如：2026/07 共有 23 個工作日</p>
+          <div class="formula">23 × 8 = 184 小時</div>
+        </div>
+        <div class="logic-box">
+          <h3>2. 工時分類與關係</h3>
+          <p><span class="pill a">A</span>全部工時</p>
+          <p><span class="pill b">B</span>有效工時</p>
+          <p><span class="pill c">C</span>研發工時</p>
+          <p><span class="pill d">D</span>行政工時</p>
+          <div class="formula">A = B + C + D</div>
+        </div>
+        <div class="logic-box">
+          <h3>3. 百分比計算</h3>
+          <div class="formula">
+            含研發： (B + C) ÷ A × 100%<br/>
+            不含研發： B ÷ A × 100%
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="legend">
+      <b>名詞定義</b>
+      <span><b style="color:#2b9e4b">有效工時：</b>實際投入專案的工時</span>
+      <span><b style="color:#e67e22">研發工時：</b>研發部門投入的專案工時</span>
+      <span><b style="color:#8e44ad">行政工時：</b>行政支援或非專案相關工時</span>
+      <span><b style="color:#2f67c7">加班工時：</b>超出正常工作時間的工時</span>
+      <span><b style="color:#0e7490">請假工時：</b>員工請假扣除的工時</span>
+    </section>
+  </main>
+</div>
+
+<script>
+  const fakeRows = [
+    {project:"C22613M20250002／高雄銀行－行動銀行服務系統軟體維護合約",name:"091012／王俊樺",normal:32,overtime:0,leave:""},
+    {project:"C26379T20250001／中租投顧－中租基金平台 APP 建置案",name:"091012／王俊樺",normal:65,overtime:0,leave:""},
+    {project:"total",name:"091012／王俊樺",normal:97,overtime:0,leave:"10.9 天／87.0 時",total:true},
+
+    {project:"000000X20269999／行政與內部支援",name:"101059／高弘明",normal:37,overtime:0,leave:"",admin:true},
+    {project:"C10274T20260001／財金資訊－網路繳稅服務改版",name:"101059／高弘明",normal:9.5,overtime:0,leave:""},
+    {project:"C18762M20250001／中華彩券－數據分析與 APP 維護案",name:"101059／高弘明",normal:31,overtime:0,leave:""},
+    {project:"C22613M20250002／高雄銀行－行動銀行維護案",name:"101059／高弘明",normal:32,overtime:0,leave:""},
+    {project:"C26379T20250001／中租投顧－基金平台 APP 建置案",name:"101059／高弘明",normal:24.5,overtime:0,leave:""},
+    {project:"C26379T20260001／中租投顧－115 年應用程式平臺服務",name:"101059／高弘明",normal:3.5,overtime:0,leave:""},
+    {project:"total",name:"101059／高弘明",normal:137.5,overtime:0,leave:"5.8 天／46.5 時",total:true},
+
+    {project:"C12458T20260010／安聯人壽－Discover App 人力支援",name:"109003／樂宗育",normal:62,overtime:0,leave:""},
+    {project:"C12458T20260011／安聯人壽－One-Sub Project",name:"109003／樂宗育",normal:42.5,overtime:1.5,leave:""},
+    {project:"C12458T20260012／安聯人壽－Engage Pro 專案",name:"109003／樂宗育",normal:14,overtime:0,leave:""},
+    {project:"total",name:"109003／樂宗育",normal:118.5,overtime:1.5,leave:"8.2 天／65.5 時",total:true}
+  ];
+
+  const body = document.getElementById("detailBody");
+  function renderRows(){
+    body.innerHTML = fakeRows.map(r => `
+      <tr class="${r.total ? "total-row" : ""} ${r.admin ? "admin-row" : ""}">
+        <td>${r.project}</td>
+        <td>${r.name}</td>
+        <td class="num">${Number(r.normal).toFixed(1)}</td>
+        <td class="num">${Number(r.overtime).toFixed(1)}</td>
+        <td class="num">${r.leave}</td>
+      </tr>`).join("");
+  }
+  renderRows();
+
+  const dept = document.getElementById("deptSelect");
+  const year = document.getElementById("yearSelect");
+  const month = document.getElementById("monthSelect");
+
+  function workingDays(y,m){
+    let count=0;
+    const days = new Date(y,m,0).getDate();
+    for(let d=1; d<=days; d++){
+      const day = new Date(y,m-1,d).getDay();
+      if(day !== 0 && day !== 6) count++;
+    }
+    return count;
+  }
+
+  function updateView(){
+    const y = Number(year.value);
+    const m = Number(month.value);
+    const mm = String(m).padStart(2,"0");
+    const days = workingDays(y,m);
+    const total = days*8;
+
+    document.getElementById("breadcrumb").textContent =
+      `APP 應用事業群 ＞ ${dept.value} ＞ ${y} ＞ ${mm} 月`;
+    document.getElementById("flowDept").textContent = dept.value;
+    document.getElementById("flowYear").textContent = `${y} 年`;
+    document.getElementById("flowMonth").textContent = `${mm} 月`;
+    document.getElementById("periodTitle").textContent =
+      `${y}${mm}，總工時 ${days} 天 / ${total} 時`;
+
+    document.querySelectorAll(".nav-btn").forEach(btn=>{
+      btn.classList.toggle("active", btn.textContent.trim()===dept.value);
+    });
+  }
+
+  [dept,year,month].forEach(el=>el.addEventListener("change",updateView));
+  document.querySelectorAll(".nav-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      dept.value = btn.textContent.trim();
+      updateView();
+    });
+  });
+</script>
+</body>
+</html>
